@@ -27,14 +27,30 @@ OPTIONAL = ":orange-badge[optional]"
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def _email_config():
+REQUIRED_KEYS = ("sender", "app_password", "recipient")
+
+
+def _email_config_problem():
+    """Why the e-mail secrets are unusable (names only, never values), or None."""
     try:
-        cfg = st.secrets["email"]
-        if all(cfg.get(k) for k in ("sender", "app_password", "recipient")):
-            return cfg
-    except Exception:
-        pass
+        top_level = list(st.secrets.keys())
+    except Exception as exc:
+        return ("no secrets were found for this app, or the Secrets box contains a "
+                f"syntax error ({type(exc).__name__})")
+    if "email" not in top_level:
+        found = ", ".join(top_level) if top_level else "none"
+        return f"no [email] section found (top-level entries found: {found})"
+    cfg = st.secrets["email"]
+    if not hasattr(cfg, "get"):
+        return "'email' is not a section: start the block with the line [email]"
+    missing = [k for k in REQUIRED_KEYS if not cfg.get(k)]
+    if missing:
+        return "missing or empty in [email]: " + ", ".join(missing)
     return None
+
+
+def _email_config():
+    return None if _email_config_problem() else st.secrets["email"]
 
 
 def _send(answers: dict, reply_to: str | None):
@@ -63,7 +79,11 @@ def _feedback_dialog():
         "and how to improve it. 🙏"
     )
 
-    name = st.text_input("Name *", max_chars=MAX_SHORT, key="fb_name")
+    name_col, email_col = st.columns(2)
+    with name_col:
+        name = st.text_input("Name *", max_chars=MAX_SHORT, key="fb_name")
+    with email_col:
+        email = st.text_input(f"E-mail {OPTIONAL}", max_chars=MAX_SHORT, key="fb_email")
     institution = st.text_input("Institution *", max_chars=MAX_SHORT,
                                 key="fb_institution")
     usage = st.radio(
@@ -78,11 +98,6 @@ def _feedback_dialog():
         max_chars=MAX_TEXT,
         key="fb_comments",
     )
-    email = st.text_input(
-        f"E-mail {OPTIONAL}",
-        max_chars=MAX_SHORT,
-        key="fb_email",
-    )
 
     if st.button("Send", type="primary", width="stretch"):
         email = email.strip()
@@ -95,8 +110,9 @@ def _feedback_dialog():
         if email and not EMAIL_RE.match(email):
             st.warning("The e-mail address does not look valid.")
             return
-        if _email_config() is None:
-            st.error("Feedback sending is not configured on this installation.")
+        problem = _email_config_problem()
+        if problem:
+            st.error(f"Feedback sending is not configured on this installation: {problem}.")
             return
 
         answers = {
