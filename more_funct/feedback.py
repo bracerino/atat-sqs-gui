@@ -93,7 +93,7 @@ _CHECKBOX_CSS = """
 """
 
 
-@st.dialog("📝 Help us improve SimplySQS", width="medium")
+@st.dialog("🙏 Quick usage survey", width="medium")
 def _feedback_dialog():
     if st.session_state.get("feedback_sent"):
         st.success("Thank you, your feedback was already sent! 🙏")
@@ -161,19 +161,35 @@ def _feedback_dialog():
 
 _BUTTON_CSS = """
 <style>
+.st-key-__KEY__ {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+}
+.st-key-__KEY__::before {
+    content: "It will help us keep improving it.";
+    display: block;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: #9ca3af;
+    line-height: 1.3;
+    margin-bottom: 3px;
+    white-space: nowrap;
+}
 .st-key-__KEY__ button {
     background: linear-gradient(135deg, #2E86C1, #1E3D7B) !important;
     border: 1px solid #dbe3f0 !important;
     color: #ffffff !important;
     border-radius: 999px !important;
-    padding: 0.45rem 1.2rem !important;
+    padding: 0.3rem 0.95rem !important;
+    min-height: 0 !important;
 }
 .st-key-__KEY__ button:hover {
     background: linear-gradient(135deg, #1E3D7B, #142954) !important;
 }
 .st-key-__KEY__ button p {
-    font-size: 1.02rem !important;
-    font-weight: 700 !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
 }
 </style>
 """
@@ -181,8 +197,9 @@ _BUTTON_CSS = """
 
 def render_feedback_button(key: str = "open_feedback"):
     sent = st.session_state.get("feedback_sent")
-    if not sent:
-        st.html(_BUTTON_CSS.replace("__KEY__", key))
-    label = "✅ Feedback sent, thank you!" if sent else "📝 Give us your feedback"
-    if st.button(label, key=key, type="primary"):
-        _feedback_dialog()
+    with st.container(width="content", gap=None, horizontal_alignment="center"):
+        if not sent:
+            st.html(_BUTTON_CSS.replace("__KEY__", key))
+        label = "✅ Thank you!" if sent else "🙏 Quick usage survey"
+        if st.button(label, key=key, type="primary"):
+            _feedback_dialog()
