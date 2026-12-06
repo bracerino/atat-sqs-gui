@@ -43,8 +43,10 @@ if "prdf_structure_key" not in st.session_state:
 
 
 def render_sqs_module():
+    from more_funct.feedback import render_feedback_button
 
-    st.markdown(
+    with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
+        st.markdown(
     """
     <h1 style="display: flex; align-items: center; flex-wrap: wrap; gap: 16px; line-height: 1; color: #1E3D7B;">
     <span style="line-height: 1;">🎲</span>
@@ -72,6 +74,13 @@ def render_sqs_module():
         &nbsp;November 15, 2026
     </span>
     </h1>
+    """,
+        unsafe_allow_html=True, width="content"
+        )
+        render_feedback_button()
+
+    st.markdown(
+    """
     <h3 style='text-align: left; color: #444444; font-weight: normal; margin-bottom: 24px;'>
         Generate input and analyze output files for
         <b><span style='color:#1E3D7B;'>ATAT mcsqs</span></b>
