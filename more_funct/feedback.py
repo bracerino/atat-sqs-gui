@@ -161,19 +161,12 @@ def _feedback_dialog():
 
 _BUTTON_CSS = """
 <style>
-/* a glow about once every 15 s, still the rest of the time */
-@keyframes fb-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
-    7%   { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
-}
 .st-key-__KEY__ button {
     background: linear-gradient(135deg, #2E86C1, #1E3D7B) !important;
     border: 1px solid #dbe3f0 !important;
     color: #ffffff !important;
     border-radius: 999px !important;
     padding: 0.45rem 1.2rem !important;
-    animation: fb-pulse 15s ease-out infinite;
 }
 .st-key-__KEY__ button:hover {
     background: linear-gradient(135deg, #1E3D7B, #142954) !important;
