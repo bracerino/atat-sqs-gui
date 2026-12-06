@@ -20,7 +20,7 @@ import streamlit as st
 
 USAGE_OPTIONS = [
     "Preparing input files to create SQS with ATAT",
-    "Comparing the randomness quality for the selected cell size",
+    "Comparing the randomness quality of structures",
     "Creating quick randomized structures",
     "Analysing ATAT SQS output files",
 ]
