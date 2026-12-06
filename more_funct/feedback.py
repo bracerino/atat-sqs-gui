@@ -23,6 +23,7 @@ USAGE_OPTIONS = [
     "Comparing the randomness quality of structures",
     "Creating quick randomized structures",
     "Analysing ATAT SQS output files",
+    "Searching in crystal structure databases",
 ]
 
 MAX_SHORT = 200
