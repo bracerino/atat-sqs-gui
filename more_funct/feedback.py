@@ -18,8 +18,12 @@ from email.message import EmailMessage
 
 import streamlit as st
 
-USAGE_ATAT = "Preparing input files to create SQS with ATAT"
-USAGE_OTHER = "Other"
+USAGE_OPTIONS = [
+    "Preparing input files to create SQS with ATAT",
+    "Comparing the randomness quality for the selected cell size",
+    "Creating quick randomized structures",
+    "Analysing ATAT SQS output files",
+]
 
 MAX_SHORT = 200
 MAX_TEXT = 3000
@@ -68,7 +72,28 @@ def _send(answers: dict, reply_to: str | None):
         server.send_message(msg)
 
 
-@st.dialog("📝 Help us improve SimplySQS")
+# Checked boxes turn green. Streamlit >= 1.66 draws the check-mark <svg> inside
+# the box only while it is checked; older versions use a hidden <input>.
+_CHECKBOX_CSS = """
+<style>
+[class*="st-key-fb_use_"] div:has(> svg),
+[class*="st-key-fb_use_"] label[data-baseweb="checkbox"]:has(input:checked) > span:first-child {
+    background-color: #16a34a !important;
+    border-color: #16a34a !important;
+}
+[class*="st-key-fb_use_"] div:has(> svg) svg {
+    stroke: #ffffff !important;
+}
+[class*="st-key-fb_use_"]:has(svg) [data-testid="stWidgetLabel"] p,
+[class*="st-key-fb_use_"]:has(input:checked) [data-testid="stWidgetLabel"] p {
+    color: #15803d !important;
+    font-weight: 600 !important;
+}
+</style>
+"""
+
+
+@st.dialog("📝 Help us improve SimplySQS", width="medium")
 def _feedback_dialog():
     if st.session_state.get("feedback_sent"):
         st.success("Thank you, your feedback was already sent! 🙏")
@@ -86,15 +111,16 @@ def _feedback_dialog():
         email = st.text_input(f"E-mail {OPTIONAL}", max_chars=MAX_SHORT, key="fb_email")
     institution = st.text_input("Institution *", max_chars=MAX_SHORT,
                                 key="fb_institution")
-    usage = st.radio(
-        "How do you use the app?",
-        [USAGE_ATAT, USAGE_OTHER],
-        index=0,
-        key="fb_usage",
-    )
+    st.html(_CHECKBOX_CSS)
+    st.markdown("**What do you use the app for?** (select all that apply)")
+    usage = []
+    use_cols = st.columns(2)
+    for i, option in enumerate(USAGE_OPTIONS):
+        with use_cols[i % 2]:
+            if st.checkbox(option, value=(i == 0), key=f"fb_use_{i}"):
+                usage.append(option)
     comments = st.text_area(
-        "Please describe how you use it" if usage == USAGE_OTHER
-        else f"Comments, ideas or feature requests {OPTIONAL}",
+        f"Other uses, comments, ideas or feature requests {OPTIONAL}",
         max_chars=MAX_TEXT,
         key="fb_comments",
     )
@@ -104,8 +130,8 @@ def _feedback_dialog():
         if not name.strip() or not institution.strip():
             st.warning("Please fill in your name and institution.")
             return
-        if usage == USAGE_OTHER and not comments.strip():
-            st.warning("Please briefly describe how you use the app.")
+        if not usage and not comments.strip():
+            st.warning("Please select at least one use, or describe how you use the app.")
             return
         if email and not EMAIL_RE.match(email):
             st.warning("The e-mail address does not look valid.")
@@ -118,8 +144,8 @@ def _feedback_dialog():
         answers = {
             "Name": name.strip(),
             "Institution": institution.strip(),
-            "Usage": usage,
-            "Comments": comments.strip(),
+            "Uses": "; ".join(usage),
+            "Other uses / comments": comments.strip(),
             "E-mail": email,
             "Submitted (UTC)": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"),
         }
